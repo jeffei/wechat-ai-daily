@@ -59,11 +59,12 @@ def build_preview_page(
     title: str = "AI 大模型前沿科技观察",
     digest: str = "近期全球大模型商业与技术核心风向速览。",
     output_path: str = "index.html",
-    has_summary_img: bool = True
+    has_summary_img: bool = True,
+    is_hot: bool = False
 ) -> str:
     """生成带有『标题复制』、『摘要复制』、『审核图』与『一键复制微信正文』的发布工作台"""
     # 新模板直接保留代码定义的样式；旧版 HTML 继续兼容标题清理。
-    if 'data-template="ai-daily-v1"' not in article_html:
+    if not is_hot and 'data-template="ai-daily-v1"' not in article_html:
         article_html = normalize_section_headings(article_html)
     title = escape(title, quote=True)
     digest = escape(digest, quote=True)
@@ -88,6 +89,26 @@ def build_preview_page(
             </div>
         </div>
         """
+
+    brand = "科技速报发布台" if is_hot else "微信公众号 · AI早报发布台"
+    preview_heading = (f'<h1 style="font-size:22px;line-height:1.45;margin:0 0 12px;color:#181818">{title}</h1>'
+                       if is_hot else """<div style="font-size: 13px; color: #a0aec0; margin-bottom: 16px; border-bottom: 1px dashed #e2e8f0; padding-bottom: 8px;">
+                📖 微信排版效果实时预览区（已应用最舒适自媒体排版规范）
+            </div>""")
+    if is_hot:
+        preview_heading = ('<a href="../assets/cover_hot.jpg" download="cover_hot.jpg" '
+                           'style="display:inline-block;margin-bottom:16px;color:#576b95;font-size:14px">下载栏目封面</a>'
+                           + preview_heading)
+    hot_style = """
+        @media (max-width: 540px) {
+            .top-bar { padding: 10px 12px; gap: 8px; }
+            .brand { font-size: 14px; }
+            .copy-main-btn { padding: 10px; font-size: 13px; white-space: nowrap; }
+            .helper-row { flex-wrap: wrap; gap: 8px; }
+            .helper-val { order: 1; width: 100%; }
+            .helper-card, .article-card { padding: 18px 16px; }
+        }
+    """ if is_hot else ""
 
     template = f"""<!DOCTYPE html>
 <html lang="zh-CN">
@@ -218,11 +239,11 @@ def build_preview_page(
             z-index: 1000;
             box-shadow: 0 4px 12px rgba(0,0,0,0.15);
         }}
-    </style>
+    {hot_style}</style>
 </head>
 <body>
     <div class="top-bar">
-        <div class="brand">🚀 微信公众号 · AI早报发布台</div>
+        <div class="brand">🚀 {brand}</div>
         <button class="copy-main-btn" onclick="copyArticleBody()">📋 一键复制正文排版</button>
     </div>
 
@@ -255,9 +276,7 @@ def build_preview_page(
 
         <!-- 微信正文区域 -->
         <div class="article-card">
-            <div style="font-size: 13px; color: #a0aec0; margin-bottom: 16px; border-bottom: 1px dashed #e2e8f0; padding-bottom: 8px;">
-                📖 微信排版效果实时预览区（已应用最舒适自媒体排版规范）
-            </div>
+            {preview_heading}
             <div id="wechat-content">
 {article_html}
             </div>
