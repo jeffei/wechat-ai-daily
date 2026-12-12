@@ -91,14 +91,13 @@ def build_preview_page(
         """
 
     brand = "科技速报发布台" if is_hot else "微信公众号 · AI早报发布台"
-    preview_heading = (f'<h1 style="font-size:22px;line-height:1.45;margin:0 0 12px;color:#181818">{title}</h1>'
-                       if is_hot else """<div style="font-size: 13px; color: #a0aec0; margin-bottom: 16px; border-bottom: 1px dashed #e2e8f0; padding-bottom: 8px;">
+    preview_heading = """<div style="font-size: 13px; color: #a0aec0; margin-bottom: 16px; border-bottom: 1px dashed #e2e8f0; padding-bottom: 8px;">
                 📖 微信排版效果实时预览区（已应用最舒适自媒体排版规范）
-            </div>""")
+            </div>"""
     if is_hot:
-        preview_heading = ('<a href="../assets/cover_hot.jpg" download="cover_hot.jpg" '
-                           'style="display:inline-block;margin-bottom:16px;color:#576b95;font-size:14px">下载栏目封面</a>'
-                           + preview_heading)
+        preview_heading = preview_heading.replace("</div>", (
+            '<a href="../assets/cover_hot.jpg" download="cover_hot.jpg" '
+            'style="display:inline-block;color:#576b95">下载栏目封面</a></div>'))
     hot_style = """
         @media (max-width: 540px) {
             .top-bar { padding: 10px 12px; gap: 8px; }

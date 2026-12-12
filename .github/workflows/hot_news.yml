@@ -1,11 +1,11 @@
-name: 科技热点速报
-run-name: 科技速报 · ${{ inputs.keyword }}
+name: Tech Brief
+run-name: Tech Brief - ${{ inputs.keyword }}
 
 on:
   workflow_dispatch:
     inputs:
       keyword:
-        description: 'AI 或科技关键词（建议用中英文报道通用的名字或型号，如 OpenAI、NVIDIA）'
+        description: 'AI or technology keywords (e.g. OpenAI, NVIDIA)'
         required: true
         type: string
 
@@ -29,12 +29,12 @@ jobs:
           python-version: '3.11'
           cache: pip
       - run: pip install -r requirements.txt
-      - name: 检索科技媒体并生成速报
+      - name: Collect Daily sources and generate the brief
         env:
           HOT_KEYWORD: ${{ inputs.keyword }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python -m src.hot
-      - name: 仅更新速报工作台
+      - name: Update the brief only
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -44,10 +44,10 @@ jobs:
             git pull --rebase origin main
             git push origin HEAD:main
           fi
-      - name: 请求更新 GitHub Pages 并显示入口
+      - name: Request a Pages build and link the brief
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           site=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq '.html_url')
           gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent
-          echo "已请求发布。[打开科技速报工作台](${site%/}/hot/)，请核对稿件时间后复制。" >> "$GITHUB_STEP_SUMMARY"
+          echo "[Open the latest brief](${site%/}/hot/). Check the timestamp after Pages finishes publishing." >> "$GITHUB_STEP_SUMMARY"

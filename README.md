@@ -9,9 +9,11 @@
 
 ## 手动生成科技热点速报
 
-工作流合入 main 后，进入 [Actions → 科技热点速报](https://github.com/jeffei/wechat-ai-daily/actions/workflows/hot_news.yml)，点击 **Run workflow**，选择 **main**，输入关键词，再点击运行。关键词会显示在运行记录中。建议使用中英文报道通用的产品名或型号，如 `OpenAI`、`NVIDIA`。以空格分隔的多个词需同时匹配，不自动翻译。
+进入 [Actions → Tech Brief](https://github.com/jeffei/wechat-ai-daily/actions/workflows/hot_news.yml)，点击 **Run workflow**，选择 **main**，输入关键词，再点击运行。关键词会显示在运行记录中。建议使用英文产品名或型号，如 `OpenAI`、`NVIDIA`。以空格分隔的多个词需同时匹配，不自动翻译。
 
-任务并行查询 Google 新闻中的中外科技媒体和 IT之家、爱范儿、TechCrunch、Ars Technica、WIRED 的订阅源。仅使用近 48 小时的匹配标题和可用摘要，部分搜索结果仅有标题。Gemini 负责提炼内容，代码按固定版式排出开场短句、带出处的事实段落、主题小标题、场景解读和文末来源。正文顶部自动附上科技速报专属封面（`docs/assets/cover_hot.jpg`），也可点击「下载栏目封面」单独保存。标题和摘要单独复制，避免在微信正文中重复。未找到两家媒体、素材不足或生成校验失败时，不覆盖上次速报。
+检索范围与 Daily 一致，覆盖 TechCrunch AI、VentureBeat AI、The Verge AI、Hacker News（超过 50 分的帖子）和 Hugging Face Daily Papers（点赞前四）。Google 新闻仅补充前三家媒体的匹配标题。使用近 48 小时的标题和可用摘要，社区讨论不能单独作为事实依据。
+
+速报优先使用 Gemini 4 Hydrogen，失败时依次尝试 Gemini 4 Neon、3.8 Flash 和 3.6 Flash。运行日志记录实际通过校验的模型。速报沿用 Daily 的预览区，依次展示栏目名、北京时间、封面和浅绿色热点提要。正文顶部自动附上科技速报专属封面（`docs/assets/cover_hot.jpg`），也可点击「下载栏目封面」单独保存。标题和摘要单独复制，避免在微信正文中重复。未找到两个来源、素材不足或生成校验失败时，不覆盖上次速报。
 
 任务复用仓库的 `GEMINI_API_KEY`，需要允许 Actions 写入 main，并按下文将 Pages 发布源设为 main 的 `/docs`。成功后仅更新 `docs/hot/index.html`，请求 Pages 构建。点击运行摘要里的链接打开**公开**工作台，核对时间和原文后分别复制标题、摘要和正文。页面只显示最近一次成功的速报，不占用早报归档，不自动群发微信。
 

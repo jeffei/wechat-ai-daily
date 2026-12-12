@@ -18,6 +18,7 @@ REPORTS = [
 ARTICLE = {
     "title": "【演示】手机开了飞行模式，云雀还在出字幕",
     "digest": "虚构样稿。云雀把语音转写搬到了手机上，首批支持两款机型。",
+    "brief": "云雀将语音转写移到手机端，首批已有两款设备支持断网转写。",
     "lead": "高铁一进隧道，信号没了，采访录音还能接着转成文字吗？",
     "facts": [{"text": "云雀刚推出的离线字幕工具，断了网也能接着转。", "source": 1},
               {"text": "关键在于，听声音、把声音变成字，这两步都在手机上完成。", "source": 1},
@@ -34,15 +35,27 @@ class HotTests(unittest.TestCase):
         def entry(domain, title, hours=1):
             return dict(link=f"https://{domain}/1", title=title,
                         published_parsed=(NOW - timedelta(hours=hours)).utctimetuple())
-        read.return_value = [entry("www.ithome.com", "云雀 2 发布"), entry("wired.com", "云雀 2 试用"),
-                             entry("ithome.com.fake.com", "云雀 2 泄露"), entry("ifanr.com", "云雀 1"),
-                             entry("techcrunch.com", "云雀 2 预览", 49), entry("36kr.com", "云雀 2 发布")]
+        read.return_value = [entry("www.ithome.com", "云雀 2 其他来源"), entry("www.techcrunch.com", "云雀 2 发布"), entry("theverge.com", "云雀 2 试用"),
+                             entry("techcrunch.com.fake.com", "云雀 2 泄露"), entry("venturebeat.com", "云雀 1"),
+                             entry("techcrunch.com", "云雀 2 预览", 49), entry("venturebeat.com", "云雀 2 发布")]
         rows = hot.collect("云雀 2", NOW)
-        self.assertEqual([r["media"] for r in rows], ["IT之家", "WIRED"])
-        read.return_value = [entry("wired.com", "云雀")]
+        self.assertEqual([r["media"] for r in rows], ["TechCrunch AI", "The Verge AI"])
+        read.return_value = [entry("theverge.com", "云雀")]
         for keyword in ("云雀", " ", "x" * 81):
             with self.assertRaises(ValueError):
                 hot.collect(keyword, NOW)
+
+    @patch("src.hot.requests.get")
+    def test_community_sources(self, get):
+        get.return_value.json.return_value = {"hits": [
+            {"title": "Astra", "objectID": "10", "created_at_i": NOW.timestamp()}]}
+        story = hot.read_feed((hot.HN, {}))[0]
+        self.assertEqual(story["link"], "https://news.ycombinator.com/item?id=10")
+        get.return_value.json.return_value = [{"publishedAt": "2026-12-12T06:30:00Z",
+                                              "paper": {"id": "123", "title": "Astra"}}]
+        paper = hot.read_feed((hot.PAPERS, {}))[0]
+        self.assertEqual(paper["link"], "https://huggingface.co/papers/123")
+        self.assertEqual(paper["published_parsed"], NOW.utctimetuple())
 
     def test_mixed_language_title(self):
         article = dict(ARTICLE, title="OpenAI 发布 GPT-6.3 Astra，原生音视频理解来了")
@@ -78,7 +91,15 @@ class HotTests(unittest.TestCase):
         self.assertEqual(page.select_one("#digest-text").text, ARTICLE["digest"])
         self.assertEqual([a["href"] for a in page.select("#wechat-content a")], [r["link"] for r in REPORTS])
         self.assertEqual(page.select_one("#wechat-content h2").text, ARTICLE["heading"])
-        self.assertEqual(page.select_one(".article-card h1").text, ARTICLE["title"])
+        self.assertNotIn(ARTICLE["title"], page.select_one(".article-card").text)
+        self.assertIn("微信排版效果实时预览区", page.select_one(".article-card").text)
+        self.assertIn("gemini-4-hydrogen", post.call_args_list[0].args[0])
+        self.assertIn("gemini-4-neon", post.call_args_list[1].args[0])
+        intro, cover_img, brief = page.select("#wechat-content > section > *")[:3]
+        self.assertIn("科技速报", intro.text)
+        self.assertEqual(cover_img.name, "img")
+        self.assertIn("#edfbf3", brief["style"])
+        self.assertIn(ARTICLE["brief"], brief.text)
         body = page.select_one("#wechat-content").text
         self.assertIn(ARTICLE["lead"], body)
         self.assertNotIn(ARTICLE["title"], body)
