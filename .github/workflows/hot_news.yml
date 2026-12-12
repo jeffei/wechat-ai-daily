@@ -1,5 +1,5 @@
-name: Tech Brief
-run-name: Tech Brief - ${{ inputs.keyword }}
+name: Hot News
+run-name: hot-news-${{ inputs.keyword }}
 
 on:
   workflow_dispatch:
@@ -16,7 +16,7 @@ permissions:
 concurrency: hot-news
 
 jobs:
-  publish:
+  run-hot-news:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 8
@@ -29,7 +29,7 @@ jobs:
           python-version: '3.11'
           cache: pip
       - run: pip install -r requirements.txt
-      - name: Collect Daily sources and generate the brief
+      - name: Collect news sources and generate the brief
         env:
           HOT_KEYWORD: ${{ inputs.keyword }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -38,7 +38,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add docs/hot/index.html
+          git add -A docs/hot/
           if ! git diff --cached --quiet; then
             git commit -m "Update the technology breaking news brief"
             git pull --rebase origin main

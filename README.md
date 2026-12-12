@@ -9,13 +9,13 @@
 
 ## 手动生成科技热点速报
 
-进入 [Actions → Tech Brief](https://github.com/jeffei/wechat-ai-daily/actions/workflows/hot_news.yml)，点击 **Run workflow**，选择 **main**，输入关键词，再点击运行。关键词会显示在运行记录中。建议使用英文产品名或型号，如 `OpenAI`、`NVIDIA`。以空格分隔的多个词需同时匹配，不自动翻译。
+进入 [Actions → Hot News](https://github.com/jeffei/wechat-ai-daily/actions/workflows/hot_news.yml)，点击 **Run workflow**，选择 **main**，输入关键词，再点击运行。关键词会显示在运行记录中。建议使用英文产品名或型号，如 `OpenAI`、`NVIDIA`。以空格分隔的多个词需同时匹配，不自动翻译。
 
-检索范围与 Daily 一致，覆盖 TechCrunch AI、VentureBeat AI、The Verge AI、Hacker News（超过 50 分的帖子）和 Hugging Face Daily Papers（点赞前四）。Google 新闻仅补充前三家媒体的匹配标题。使用近 48 小时的标题和可用摘要，社区讨论不能单独作为事实依据。
+速报保留 Daily 的检索渠道，增查 Fortune、The Information、华尔街日报、CNBC、美联社等媒体，以及 OpenAI、GitHub 官方资料和专业技术媒体。在近 48 小时的结果中按标题去重，每个来源优先选取带正文或摘要的最新报道。仅有标题的线索和社区讨论不用于成稿。
 
-速报优先使用 Gemini 4 Hydrogen，失败时依次尝试 Gemini 4 Neon、3.8 Flash 和 3.6 Flash。运行日志记录实际通过校验的模型。速报沿用 Daily 的预览区，依次展示栏目名、北京时间、封面和浅绿色热点提要。正文顶部自动附上科技速报专属封面（`docs/assets/cover_hot.jpg`），也可点击「下载栏目封面」单独保存。标题和摘要单独复制，避免在微信正文中重复。未找到两个来源、素材不足或生成校验失败时，不覆盖上次速报。
+速报由 `hot_fetcher.py` 采集，`hot.py` 调用 Gemini 综合多篇报道，`hot_template.py` 校验并排版。优先使用 Gemini 4 Hydrogen，失败时依次尝试 Gemini 4 Neon、3.8 Flash 和 3.6 Flash。热点提要不超过 100 字。正文目标 400～600 字，含标点、空格和英文最多 650 个字符，不含提要、图注和参考来源。最多三处重点短语与提要共用浅绿色底色。模型按段标记依据，程序在文末「参考来源」列出实际引用的原文 URL 并去重。正文最多插入两张引用来源的配图，图下标注实际取图媒体，复用 Weekly 的静态图和 GIF 处理流程，跳过视频。正文顶部自动附上科技速报专属封面（`docs/assets/cover_hot.jpg`），也可点击「下载栏目封面」单独保存。标题和摘要单独复制，避免在微信正文中重复。未找到两个来源、素材不足或生成校验失败时，不覆盖上次速报。
 
-任务复用仓库的 `GEMINI_API_KEY`，需要允许 Actions 写入 main，并按下文将 Pages 发布源设为 main 的 `/docs`。成功后仅更新 `docs/hot/index.html`，请求 Pages 构建。点击运行摘要里的链接打开**公开**工作台，核对时间和原文后分别复制标题、摘要和正文。页面只显示最近一次成功的速报，不占用早报归档，不自动群发微信。
+任务复用仓库的 `GEMINI_API_KEY`，需要允许 Actions 写入 main，并按下文将 Pages 发布源设为 main 的 `/docs`。成功后仅更新 `docs/hot/` 下的工作台和配图，请求 Pages 构建。点击运行摘要里的链接打开**公开**工作台，核对时间和原文后分别复制标题、摘要和正文。页面只显示最近一次成功的速报，不占用早报归档，不自动群发微信。
 
 本地已配置密钥时，可在仓库根目录执行 `HOT_KEYWORD="OpenAI" python -m src.hot`，打开 `docs/hot/index.html` 预览。该命令不会推送。
 
