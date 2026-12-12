@@ -80,7 +80,9 @@ def render(article, reports, now, placements=None):
                               'style="display:block;width:100%;max-width:560px;height:auto;margin:0 auto"/>'
                               '<p style="margin:6px 0 20px;font-size:11px;color:#718096;text-align:center">'
                               f'▲ 图片来源：{escape(media)}</p>')
-    sources = "".join(f'<p style="margin:8px 0"><a style="color:#576b95;word-break:break-all" '
+    sources = "".join('<p style="margin:10px 0;padding-left:16px;line-height:1.65">'
+                      '<span style="display:inline-block;width:16px;margin-left:-16px;font-size:10px;vertical-align:1px;color:#16a477">●</span>'
+                      '<a style="color:#576b95;word-break:break-all" '
                       f'href="{url}">{url}</a></p>' for url in urls)
 
     return f"""<section style="font-size:16px;letter-spacing:0.55px;color:#333;word-break:break-word;text-align:left">

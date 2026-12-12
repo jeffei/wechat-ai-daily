@@ -88,12 +88,35 @@ class HotTests(unittest.TestCase):
             self.assertIn("▲ 图片来源：示例媒体乙", html)
             self.assertNotIn("▲ 图片来源：示例媒体甲", html)
 
+    @patch.dict(os.environ, GEMINI_API_KEY="test")
+    @patch("src.hot.requests.post")
+    def test_photo_comparison(self, post):
+        with tempfile.TemporaryDirectory() as folder:
+            first, second = Path(folder) / "a.jpg", Path(folder) / "b.jpg"
+            original = Image.new("L", (160, 160), 100)
+            original.paste(240, (40, 40, 120, 120))
+            original.save(first)
+            adjusted = original.point(lambda value: value // 2)
+            adjusted.paste(120, (40, 120, 120, 140))
+            adjusted.save(second)
+            response = post.return_value
+            for decision in (False, True):
+                response.json.return_value = {"candidates": [{"finishReason": "STOP", "content": {
+                    "parts": [{"text": json.dumps(decision)}]}}]}
+                self.assertIs(hot.duplicate_photos(first, second), decision)
+            parts = post.call_args.kwargs["json"]["contents"][0]["parts"]
+            self.assertEqual([part["inlineData"]["mimeType"] for part in parts[1:]], ["image/jpeg"] * 2)
+            post.side_effect = hot.requests.Timeout()
+            self.assertTrue(hot.duplicate_photos(first, second))
+            original.point(lambda value: 255 - value).save(second)
+            self.assertFalse(hot.duplicate_photos(first, second))
+
     def test_brief_limits_and_highlights(self):
         items = [dict(text="甲乙" + "文" * 128, highlight="甲乙", sources=[1, 2]) for _ in range(5)]
         article = dict(ARTICLE, paragraphs=items)
         hot.validate(article, REPORTS)
         page = BeautifulSoup(hot.render(article, REPORTS, NOW), "html.parser")
-        marks = page.select("span")
+        marks = page.select('p[style*="font-weight:400"] > span')
         self.assertEqual([m.text for m in marks], ["甲乙"] * 3)
         self.assertTrue(all("#edfbf3" in m["style"] for m in marks))
         self.assertNotIn("Sources", page.text)
@@ -111,6 +134,7 @@ class HotTests(unittest.TestCase):
         page = BeautifulSoup(hot.render(article, rows, NOW), "html.parser")
         self.assertEqual([a.text for a in page.select("a")], [rows[1]["link"], rows[0]["link"]])
         self.assertTrue(all(a.text == a["href"] for a in page.select("a")))
+        self.assertEqual([m.text for m in page.select("p > span:has(+ a)")], ["●", "●"])
         self.assertNotIn("示例媒体", page.text)
         self.assertLess(page.text.index("继续说明"), page.text.index("参考来源"))
         for ids in ([], [0], [True], [4], "1"):
