@@ -44,6 +44,12 @@ class HotTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 hot.collect(keyword, NOW)
 
+    def test_mixed_language_title(self):
+        article = dict(ARTICLE, title="OpenAI 发布 GPT-6.3 Astra，原生音视频理解来了")
+        self.assertEqual(hot.validate(article, REPORTS), article)
+        with self.assertRaisesRegex(ValueError, "title"):
+            hot.validate(dict(article, title="字" * 49), REPORTS)
+
     def test_reject_invalid_article(self):
         for data in [dict(insufficient=True), dict(ARTICLE, title="<b>标题</b>"),
                      dict(ARTICLE, facts=ARTICLE["facts"][:1] * 2),
