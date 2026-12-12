@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OpenAI发布GPT-6.3 Astra：额度涨三倍 官宣不再做专才AI · 微信公众号发布工作台</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #f0f3f8;
+            font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+            color: #2d3748;
+        }
+        .top-bar {
+            position: sticky;
+            top: 0;
+            z-index: 999;
+            background: #ffffff;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+            padding: 12px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .brand {
+            font-weight: 700;
+            color: #1a202c;
+            font-size: 16px;
+        }
+        .copy-main-btn {
+            background: #07c160;
+            color: white;
+            border: none;
+            padding: 11px 24px;
+            font-size: 15px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 8px rgba(7, 193, 96, 0.35);
+        }
+        .copy-main-btn:hover {
+            background: #06ad56;
+            transform: translateY(-1px);
+        }
+        .container {
+            max-width: 740px;
+            margin: 24px auto;
+            padding: 0 15px;
+        }
+        /* 微信公众号发布辅助工作台卡片 */
+        .helper-card {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 20px 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+            border-top: 4px solid #1a73e8;
+        }
+        .helper-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #1a202c;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .helper-row {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+        .helper-label {
+            font-weight: 600;
+            font-size: 13px;
+            color: #4a5568;
+            min-width: 75px;
+        }
+        .helper-val {
+            font-size: 14px;
+            color: #1a202c;
+            flex-grow: 1;
+            word-break: break-all;
+            line-height: 1.5;
+        }
+        .small-copy-btn {
+            background: #e8f0fe;
+            color: #1a73e8;
+            border: none;
+            padding: 6px 14px;
+            font-size: 12px;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.15s ease;
+        }
+        .small-copy-btn:hover {
+            background: #d2e3fc;
+        }
+        .article-card {
+            background: #ffffff;
+            padding: 35px 28px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+        }
+        .toast {
+            position: fixed;
+            top: 75px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1a202c;
+            color: #ffffff;
+            padding: 11px 22px;
+            border-radius: 25px;
+            display: none;
+            font-size: 14px;
+            font-weight: 500;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+    
+        @media (max-width: 540px) {
+            .top-bar { padding: 10px 12px; gap: 8px; }
+            .brand { font-size: 14px; }
+            .copy-main-btn { padding: 10px; font-size: 13px; white-space: nowrap; }
+            .helper-row { flex-wrap: wrap; gap: 8px; }
+            .helper-val { order: 1; width: 100%; }
+            .helper-card, .article-card { padding: 18px 16px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="top-bar">
+        <div class="brand">🚀 科技速报发布台</div>
+        <button class="copy-main-btn" onclick="copyArticleBody()">📋 一键复制正文排版</button>
+    </div>
+
+    <div id="toast" class="toast">✅ 已复制到剪贴板！</div>
+
+    <div class="container">
+        <!-- 微信发布助手（标题、摘要） -->
+        <div class="helper-card">
+            <div class="helper-title">🎯 微信后台一键发文助手</div>
+            
+            <div class="helper-row">
+                <div class="helper-label">📌 推荐标题</div>
+                <div class="helper-val" id="title-text">OpenAI发布GPT-6.3 Astra：额度涨三倍 官宣不再做专才AI</div>
+                <button class="small-copy-btn" onclick="copyTextById('title-text', '文章标题已复制！')">复制标题</button>
+            </div>
+
+            <div class="helper-row">
+                <div class="helper-label">📝 推荐摘要</div>
+                <div class="helper-val" id="digest-text">OpenAI发布GPT-6.3 Astra大模型，付费用户额度翻至3倍。CEO奥尔特曼明确表示不再开发Codex或Sora等专用模型，未来全面押注全能通用路线。</div>
+                <button class="small-copy-btn" onclick="copyTextById('digest-text', '推文摘要已复制！')">复制摘要</button>
+            </div>
+            
+            <div style="font-size: 12px; color: #718096; margin-top: 10px; display: flex; justify-content: space-between;">
+                <span>💡 复制标题与摘要后，点击上方绿色按钮复制正文，在公众号后台 Ctrl+V 即可。</span>
+            </div>
+        </div>
+
+        <!-- 审核速览长图 -->
+        
+
+        <!-- 微信正文区域 -->
+        <div class="article-card">
+            <a href="../assets/cover_hot.jpg" download="cover_hot.jpg" style="display:inline-block;margin-bottom:16px;color:#576b95;font-size:14px">下载栏目封面</a><h1 style="font-size:22px;line-height:1.45;margin:0 0 12px;color:#181818">OpenAI发布GPT-6.3 Astra：额度涨三倍 官宣不再做专才AI</h1>
+            <div id="wechat-content">
+<section style="font-size:16px;letter-spacing:0.55px;color:#333;word-break:break-word;text-align:left">
+<img src="../assets/cover_hot.jpg" alt="科技速报" style="display:block;width:100%;height:auto;margin:0 0 20px"/>
+<p style="font-size:14px;line-height:1.7;color:#888;margin:0 0 26px">科技速报　|　2026年12月12日 14:56 北京时间</p>
+<p style="margin:0 0 20px;line-height:1.88">告别各司其职的专用模型时代，OpenAI这次想用一个全能模型包打天下。</p>
+<p style="margin:0 0 20px;line-height:1.88"><strong style="color:#202124">爱范儿报道显示，OpenAI正式发布GPT-6.3 Astra大模型，ChatGPT付费用户的Astra使用额度较之前直接翻至3倍。</strong><sup style="color:#8b929c;font-size:11px"> [1]</sup></p><p style="margin:0 0 20px;line-height:1.88">IT之家报道指出，OpenAI首席执行官奥尔特曼在发布会上表示，公司未来不再开发Codex或Sora等专用模型，而是聚焦打造全能型通用AI。<sup style="color:#8b929c;font-size:11px"> [2]</sup></p><p style="margin:0 0 20px;line-height:1.88">OpenAI还在基准测试对比表中首次标注每项任务的预估成本，例如专业工作测试显示成本为15.94美元，以此让跑分更贴近实际使用成本。<sup style="color:#8b929c;font-size:11px"> [3]</sup></p>
+<h2 style="font-size:20px;font-weight:700;line-height:1.5;color:#181818;margin:32px 0 20px"><span style="border-bottom:3px solid #55cfbc;padding-bottom:3px">全面转向通用路线 首次标注任务成本</span></h2>
+<p style="margin:0 0 20px;line-height:1.88">对于开发者和企业用户，翻倍的额度与未变动的API价格降低了使用成本，而单任务成本标注也有助于直观评估实际部署预算。</p>
+<p style="margin:0 0 20px;line-height:1.88">单个全能模型能否在音视频理解和编程等专业场景中，全面超越并替代此前专门打造的专用模型？</p>
+<section style="margin-top:36px;border-top:1px solid #eee;padding-top:16px;font-size:13px;line-height:1.65;color:#888">
+报道来源<p style="margin:8px 0"><a style="color:#576b95;text-decoration:none" href="https://www.ifanr.com/1700690?utm_source=rss&amp;utm_medium=rss&amp;utm_campaign">[1] 爱范儿 · 12-12 09:00　早报｜GPT-6.3 Astra发布，额度翻三倍/《影之刃零》获TGA最佳动作游戏/OpenAI在上海设子公司</a></p><p style="margin:8px 0"><a style="color:#576b95;text-decoration:none" href="https://www.ithome.com/1/040/835.htm">[2] IT之家 · 12-12 10:31　奥尔特曼：OpenAI 不再做“专才”AI 模型，押注“全能型”选手</a></p><p style="margin:8px 0"><a style="color:#576b95;text-decoration:none" href="https://www.ithome.com/1/040/832.htm">[3] IT之家 · 12-12 10:21　OpenAI 开始算“性价比”：GPT-6.3 Astra 跑分表首次标注 AI 单任务成本</a></p></section></section>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.innerText = msg;
+            toast.style.display = 'block';
+            setTimeout(() => { toast.style.display = 'none'; }, 2500);
+        }
+
+        async function copyTextById(elementId, successMsg) {
+            const text = document.getElementById(elementId).innerText.trim();
+            try {
+                await navigator.clipboard.writeText(text);
+                showToast("✅ " + successMsg);
+            } catch(e) {
+                const input = document.createElement('textarea');
+                input.value = text;
+                document.body.appendChild(input);
+                input.select();
+                document.execCommand('copy');
+                document.body.removeChild(input);
+                showToast("✅ " + successMsg);
+            }
+        }
+
+        async function copyArticleBody() {
+            const content = document.getElementById('wechat-content');
+            // 将相对路径图片转为绝对路径，确保微信后台粘贴时能够正常拉取并转存网络图片（尤其是 GIF 动图）
+            const clone = content.cloneNode(true);
+            const imgs = clone.querySelectorAll('img');
+            imgs.forEach(img => {
+                if (img.src) {
+                    img.setAttribute('src', img.src);
+                }
+            });
+            const html = clone.innerHTML;
+            const text = content.innerText;
+            
+            try {
+                const blobHtml = new Blob([html], { type: 'text/html' });
+                const blobText = new Blob([text], { type: 'text/plain' });
+                const data = [new ClipboardItem({ 'text/html': blobHtml, 'text/plain': blobText })];
+                await navigator.clipboard.write(data);
+                showToast('✅ 正文排版已复制！微信后台直接 Ctrl + V 粘贴即可！');
+            } catch (err) {
+                const range = document.createRange();
+                range.selectNode(content);
+                const selection = window.getSelection();
+                selection.removeAllRanges();
+                selection.addRange(range);
+                document.execCommand('copy');
+                selection.removeAllRanges();
+                showToast('✅ 正文排版已复制到剪贴板！');
+            }
+        }
+    </script>
+</body>
+</html>
