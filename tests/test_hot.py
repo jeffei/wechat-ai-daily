@@ -172,6 +172,28 @@ class HotTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "title"):
             hot.validate(dict(article, title="字" * 49), REPORTS)
 
+    @patch("src.hot.time.sleep")
+    @patch("src.hot.request_json")
+    def test_generate_retries_transient_error(self, request_json, sleep):
+        request_json.side_effect = [
+            hot.requests.HTTPError(response=Mock(status_code=503)),
+            ARTICLE,
+        ]
+        self.assertEqual(hot.generate("云雀", REPORTS, NOW), ARTICLE)
+        self.assertEqual([call.args[0] for call in request_json.call_args_list],
+                         [hot.MODELS[0], hot.MODELS[0]])
+        sleep.assert_called_once_with(2)
+
+    @patch("src.hot.request_json")
+    def test_generate_retries_invalid_response(self, request_json):
+        overlong = dict(ARTICLE, paragraphs=[
+            {"text": "字" * 136, "sources": [1]} for _ in range(4)
+        ] + [{"text": "字" * 136, "sources": [2]}])
+        request_json.side_effect = [overlong, ARTICLE]
+        self.assertEqual(hot.generate("云雀", REPORTS, NOW), ARTICLE)
+        self.assertEqual([call.args[0] for call in request_json.call_args_list],
+                         [hot.MODELS[0], hot.MODELS[0]])
+
     def test_reject_invalid_article(self):
         for data in [dict(insufficient=True), dict(ARTICLE, title="<b>标题</b>"),
                      dict(ARTICLE, paragraphs=ARTICLE["paragraphs"][:1] * 2),
